@@ -68,13 +68,17 @@ const DATOS = {
       tipo:      'Misa',
       nombre:    'Parroquia de Nuestra Señora de Fátima',
       hora:      '5:00 p.m.',
-      direccion: null,                       // ← pendiente
-      mapa:      null                        // ← pendiente
+      direccion: 'Churubusco Poniente No. 15, Col. San José, ' +
+                 '63030 Tepic, Nayarit',
+      // En null, el botón «Cómo llegar» se arma solo con el nombre y la
+      // dirección. La parroquia es de sobra conocida en Tepic, así que
+      // buscarla por nombre lleva mejor que una coordenada a ojo.
+      mapa:      null
     },
     {
       tipo:      'Recepción',
       nombre:    'Salón de eventos Las Marías',
-      hora:      null,                       // ← pendiente
+      hora:      '7:00 p.m.',
       direccion: 'C. Camino Viejo a San Blas 228, Villas de San Juan, ' +
                  '63129 Tepic, Nayarit',
       mapa:      'https://www.google.com/maps/search/?api=1&query=21.5047164%2C-104.921863'
@@ -89,7 +93,14 @@ const DATOS = {
 
   /* Itinerario -------------------------------------------------------------
      icono: arco · tacones · brindis · cena · fiesta                          */
-  itinerario: [],
+  /* Solo los tres momentos confirmados. Vals, brindis y baile no están
+     puestos porque todavía no hay hora: inventarlos sería peor que no
+     ponerlos, porque la gente se organiza con esto. */
+  itinerario: [
+    { hora:'5:00 p.m.', titulo:'Misa',      icono:'arco'    },
+    { hora:'7:00 p.m.', titulo:'Recepción', icono:'brindis' },
+    { hora:'8:00 p.m.', titulo:'Cena',      icono:'cena'    }
+  ],
   itinerarioEjemplo: [
     { hora:'6:00 p.m.',  titulo:'Ceremonia',   icono:'arco'    },
     { hora:'8:00 p.m.',  titulo:'Recepción',   icono:'cena'    },
@@ -152,7 +163,19 @@ const DATOS = {
     puente:       'Solo falta que conozcas a quien lo soñó.',
     invitacion:   'Con la bendición de mis padres y el cariño de quienes me ' +
                   'han acompañado, te invito a celebrar conmigo.',
-    cierre:       'Lo más especial de esta noche será compartirla contigo.'
+    cierre:       'Lo más especial de esta noche será compartirla contigo.',
+    /* Soffia pidió insistir en la puntualidad. Dicho como ruego y no como
+       norma: una invitación no da órdenes. */
+    puntualidad:  'La misa empieza a las 5:00 en punto. Llega un poquito ' +
+                  'antes y no te pierdes nada.'
+  },
+
+  /* Lluvia de sobres -------------------------------------------------------
+     En null, la sección entera desaparece.                                  */
+  sobres: {
+    titulo: 'Lluvia de sobres',
+    texto:  'Tu compañía es mi mejor regalo. Si además quieres tener un ' +
+            'detalle conmigo, habrá lluvia de sobres.'
   },
 
   /* El tercer momento, el que llega con la fotografía. Es la respuesta al
