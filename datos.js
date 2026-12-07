@@ -109,7 +109,22 @@ const DATOS = {
     { hora:'10:00 p.m.', titulo:'Baile',       icono:'fiesta'  }
   ],
 
-  vestimenta: null,
+  /* Vestimenta --------------------------------------------------------------
+     codigo: la palabra de formalidad («Etiqueta», «Formal»...). En null no se
+       imprime: la imagen que llegó traía la paleta, no el nivel de etiqueta,
+       y ponerlo a ojo es decidir por Soffia cómo tiene que ir vestida la gente.
+     paleta: los colores de la noche. Vacía o en null, los círculos no salen. */
+  vestimenta: {
+    codigo: null,
+    nota:   'Estos son los colores de la noche. Si quieres, vístete en alguno de ellos.',
+    paleta: [
+      { nombre:'Azul marino', hex:'#1B2A4A' },
+      { nombre:'Chocolate',   hex:'#3D2214' },
+      { nombre:'Negro',       hex:'#181818' },
+      { nombre:'Vino',        hex:'#631D29' },
+      { nombre:'Verde olivo', hex:'#55633B' }
+    ]
+  },
   vestimentaEjemplo: { codigo:'Etiqueta', nota:'Vestido largo · traje oscuro' },
 
   /* Confirmación -----------------------------------------------------------

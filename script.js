@@ -48,7 +48,7 @@ let   abierto   = false;
    aparecen las letras encima. Los dos vídeos van en dos elementos distintos:
    el segundo se precarga mientras corre el primero, así el corte entre ellos
    no parpadea (el último fotograma de uno es el primero del otro). */
-const VIDEOS = ['assets/apertura-1.mp4?v=1796615219-8fe2fc2', 'assets/apertura-2.mp4?v=1796615219-8fe2fc2'];
+const VIDEOS = ['assets/apertura-1.mp4?v=1796615532-785226b', 'assets/apertura-2.mp4?v=1796615532-785226b'];
 
 /* El texto va centrado sobre LA HOJA, no sobre la pantalla. La hoja cambia
    de tamaño y de sitio según la proporción del móvil, así que un porcentaje
@@ -395,10 +395,20 @@ seguro('vestimenta', () => {
   if (rVest.v) {
     if (sec) sec.hidden = false;
     const v = $('#vestimenta'); v.hidden = false;
+    const V = rVest.v;
+    /* Sin paleta se ve igual que antes; con paleta, los círculos van entre
+       el código y la nota, que es donde los busca el ojo. */
+    const paleta = Array.isArray(V.paleta) ? V.paleta.filter(c => c && c.hex) : [];
     v.innerHTML =
       `<p class="vestimenta-eti">Código de vestimenta</p>` +
-      `<p class="vestimenta-cod">${rVest.v.codigo}</p>` +
-      (rVest.v.nota ? `<p class="vestimenta-nota">${rVest.v.nota}</p>` : '');
+      (V.codigo ? `<p class="vestimenta-cod">${V.codigo}</p>` : '') +
+      (paleta.length
+        ? `<ul class="paleta">` + paleta.map(c =>
+            `<li><span class="paleta-color" style="--color:${c.hex}"></span>` +
+            `<span class="paleta-nombre">${c.nombre || ''}</span></li>`
+          ).join('') + `</ul>`
+        : '') +
+      (V.nota ? `<p class="vestimenta-nota">${V.nota}</p>` : '');
     if (rVest.ejemplo) v.append(chip('Vestimenta de ejemplo'));
   }
 });
