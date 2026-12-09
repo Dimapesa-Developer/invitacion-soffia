@@ -48,7 +48,7 @@ let   abierto   = false;
    aparecen las letras encima. Los dos vídeos van en dos elementos distintos:
    el segundo se precarga mientras corre el primero, así el corte entre ellos
    no parpadea (el último fotograma de uno es el primero del otro). */
-const VIDEOS = ['assets/apertura-1.mp4?v=1796615532-785226b', 'assets/apertura-2.mp4?v=1796615532-785226b'];
+const VIDEOS = ['assets/apertura-1.mp4?v=1796815835-6709593', 'assets/apertura-2.mp4?v=1796815835-6709593'];
 
 /* El texto va centrado sobre LA HOJA, no sobre la pantalla. La hoja cambia
    de tamaño y de sitio según la proporción del móvil, así que un porcentaje
@@ -426,6 +426,62 @@ seguro('lluvia de sobres', () => {
   $('#sobres').hidden = false;
   $('#sobres-titulo').textContent = S.titulo || 'Lluvia de sobres';
   $('#sobres-texto').textContent  = S.texto;
+
+  /* La lluvia: nueve sobres, cada uno con su carril, su tamaño, su ritmo y su
+     vaivén. Son valores fijos y no al azar, porque al azar salían carriles
+     pegados y huecos enormes; así quedan repartidos y no se repite el patrón
+     a simple vista. Caen con animación de CSS, no en el bucle de scroll: solo
+     mueven transform y opacity, que el compositor hace sin tocar el hilo
+     principal, y la animación se pausa sola mientras la sección no se ve. */
+  const CAIDA = [
+    //  x%   ancho  segundos  retraso  vaivén  giro  opacidad
+    [  6,  26, 13.0,  0.0,  18, -26, 0.50 ],
+    [ 19,  34, 10.4,  2.6, -24,  31, 0.62 ],
+    [ 33,  21, 15.2,  1.1,  14,  22, 0.42 ],
+    [ 46,  30, 11.6,  4.3, -20, -28, 0.55 ],
+    [ 58,  23, 14.1,  0.8,  22,  25, 0.45 ],
+    [ 69,  36,  9.8,  3.2, -16, -33, 0.64 ],
+    [ 80,  25, 12.7,  1.9,  20,  27, 0.48 ],
+    [ 90,  31, 10.9,  5.1, -18,  24, 0.58 ],
+    [ 97,  20, 15.8,  2.2,  12, -21, 0.40 ]
+  ];
+  const lluvia = $('#lluvia');
+  if (lluvia) {
+    const frag = document.createDocumentFragment();
+    CAIDA.forEach(([x, ancho, dur, dem, vai, giro, op]) => {
+      const i = document.createElement('img');
+      i.src = 'assets/sobre.webp?v=1796815835-6709593';
+      i.alt = ''; i.loading = 'lazy'; i.decoding = 'async';
+      i.width = 420; i.height = 339;
+      i.style.cssText =
+        `left:${x}%;--ancho:${ancho}px;--dur:${dur}s;--dem:-${dem}s;` +
+        `--vaiven:${vai}px;--giro:${giro}deg;--op:${op}`;
+      frag.appendChild(i);
+    });
+    lluvia.appendChild(frag);
+
+    /* Cuánto tiene que bajar cada sobre. Se mide una vez (y al girar el
+       móvil), no en cada fotograma: la animación es de CSS y solo necesita
+       el número. Sin esto habría que poner una distancia a ojo, y en una
+       sección más alta los sobres se pararían a media caída. */
+    const medirCaida = () => {
+      const alto = lluvia.offsetHeight;
+      if (alto) lluvia.style.setProperty('--alto', (alto + 110) + 'px');
+    };
+    medirCaida();
+    addEventListener('resize', medirCaida, { passive: true });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(medirCaida);
+
+    /* Que no caigan cuando nadie mira: aunque sea trabajo del compositor,
+       no hay razón para gastarlo durante toda la invitación. */
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((e) => {
+        lluvia.classList.toggle('lloviendo', e[0].isIntersecting);
+      }, { rootMargin: '120px 0px' }).observe($('#sobres'));
+    } else {
+      lluvia.classList.add('lloviendo');
+    }
+  }
 });
 
 seguro('fotografías', () => {
@@ -602,6 +658,9 @@ seguro('revelados', () => {
      `transform:none` al aparecer y les borraría el giro. Se vigilan igual,
      pero con su propia transición. */
   $$('.galeria li').forEach(el => ojo.observe(el));
+  /* El sobre grande tampoco puede llevar `.revela`: esa regla acaba en
+     `transform:none` y le borraría la inclinación con la que se posa. */
+  $$('.sobre-grande').forEach(el => ojo.observe(el));
 
   /* Red de seguridad: si el observer no llegara a disparar nunca, a los 4 s se
      muestra todo. Vale más verlo sin animación que no verlo. */
